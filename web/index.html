@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f9">
+  <title>Bilgi Asistanı · RAG</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Bilgi Asistanı ana sayfa">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10L16 3Z"/><path d="M10 16h12M16 10v12"/></svg></span>
+        <span><strong>bilgi</strong><small>RAG ASİSTANI</small></span>
+      </a>
+      <div class="side-label">ÇALIŞMA ALANI</div>
+      <button class="nav-item active"><span class="nav-icon">✳</span> Yeni sohbet <span class="plus">+</span></button>
+      <div class="side-label recent-label">YAKINDA</div>
+      <div class="empty-history"><span class="history-dot"></span>Henüz sohbet yok</div>
+      <section class="documents-panel" aria-labelledby="documents-title">
+        <div class="documents-heading"><div class="side-label" id="documents-title">BELGELER</div><span class="document-count" id="document-count">0</span></div>
+        <button class="upload-button" id="upload-button" type="button"><span>＋</span> Belge ekle</button>
+        <input id="document-input" type="file" accept=".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown" multiple hidden>
+        <div class="document-list" id="document-list"><div class="document-empty">PDF, TXT veya MD yükleyin</div></div>
+        <div class="upload-status" id="upload-status" aria-live="polite"></div>
+      </section>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="pulse"></span><span><b>Asistan hazır</b><small>Bilgi tabanı bağlı</small></span></div>
+        <div class="profile"><div class="avatar">B</div><span><b>Bilgi Asistanı</b><small>Yerel çalışma alanı</small></span><span class="more">···</span></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="crumb"><span>Çalışma alanı</span><i>/</i><b>Yeni sohbet</b></div><div class="top-actions"><button class="top-upload" id="top-upload" type="button">＋ <span>Belge ekle</span></button><span class="model-pill"><span class="model-dot"></span> RAG modu</span></div></header>
+      <section class="conversation" id="conversation">
+        <div class="welcome" id="welcome">
+          <div class="welcome-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 43 16v16L24 43 5 32V16L24 5Z"/><path d="M15 24h18M24 15v18"/></svg></div>
+          <div class="eyebrow">BİLGİYE DAYALI YANITLAR</div>
+          <h1>Merhaba, bugün<br><em>ne öğrenmek</em> istersin?</h1>
+          <p>PDF veya metin belgelerini ekle, ardından içeriğine dayalı sorular sor. Eksik olduğunda web aramasıyla tamamlarım.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-question="Yapay zekâ ajanlarında bellek nasıl çalışır?"><span class="suggestion-icon violet">◈</span><span><b>Ajan belleği</b><small>Yapay zekâ ajanlarında bellek nasıl çalışır?</small></span><span class="arrow">↗</span></button>
+            <button class="suggestion" data-question="İyi bir prompt tasarlamanın temel ilkeleri nelerdir?"><span class="suggestion-icon amber">✳</span><span><b>Prompt tasarımı</b><small>İyi bir prompt nasıl hazırlanır?</small></span><span class="arrow">↗</span></button>
+            <button class="suggestion" data-question="LLM’lere yönelik adversarial saldırılar nelerdir?"><span class="suggestion-icon blue">⌁</span><span><b>LLM güvenliği</b><small>Adversarial saldırılar nelerdir?</small></span><span class="arrow">↗</span></button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </section>
+      <footer class="composer-area"><form class="composer" id="ask-form"><textarea id="question" rows="1" placeholder="Bir soru sor..." aria-label="Sorunuzu yazın"></textarea><div class="composer-tools"><span class="composer-hint"><kbd>↵</kbd> gönder <span class="hint-sep">·</span> <kbd>⇧ ↵</kbd> yeni satır</span><button class="send-button" id="send" type="submit" aria-label="Gönder"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></form><div class="footnote">Yanıtlar yapay zekâ tarafından oluşturulur. Önemli bilgileri kaynaklardan doğrulayın.</div></footer>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

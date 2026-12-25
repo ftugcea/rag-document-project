@@ -1,0 +1,5 @@
+RETRIEVE = "retrieve"
+ROUTE_QUESTION = "route_question"
+GRADE_DOCUMENTS = "grade_documents"
+GENERATE = "generate"
+WEBSEARCH = "websearch"
