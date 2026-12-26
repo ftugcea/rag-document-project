@@ -13,7 +13,7 @@ function renderDocuments(documents = []) {
   if (!documents.length) {
     const empty = document.createElement('div');
     empty.className = 'document-empty';
-    empty.textContent = 'PDF, TXT veya MD yükleyin';
+    empty.textContent = 'Add PDF, TXT, or Markdown files';
     list.append(empty);
     return;
   }
@@ -32,7 +32,7 @@ function renderDocuments(documents = []) {
     name.textContent = doc.name;
     const chunks = document.createElement('div');
     chunks.className = 'document-chunks';
-    chunks.textContent = `${doc.chunks} parça · soru için hazır`;
+    chunks.textContent = `${doc.chunks} chunks · ready for questions`;
     meta.append(name, chunks);
     item.append(icon, meta);
     list.append(item);
@@ -59,12 +59,12 @@ async function uploadDocuments(files) {
   try {
     const response = await fetch('/api/documents', { method: 'POST', body: formData });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Belgeler eklenemedi.');
+    if (!response.ok) throw new Error(data.error || 'Could not add documents.');
     renderDocuments(data.documents);
     const total = data.added.length;
-    uploadStatus.textContent = `${total} belge eklendi. İçerikleri artık sorularda kullanılabilir.`;
+    uploadStatus.textContent = `${total} document${total === 1 ? '' : 's'} added. Ready for questions.`;
   } catch (error) {
-    uploadStatus.textContent = error.message || 'Yükleme sırasında bağlantı hatası oluştu.';
+    uploadStatus.textContent = error.message || 'A connection error occurred while uploading.';
   } finally {
     button.disabled = false;
     documentInput.value = '';
@@ -84,7 +84,7 @@ function addUser(text) {
 function addPending() {
   const row = document.createElement('div');
   row.className = 'message assistant-row';
-  row.innerHTML = '<div class="assistant-mark">✳</div><div class="typing" aria-label="Yanıt hazırlanıyor"><span></span><span></span><span></span></div>';
+  row.innerHTML = '<div class="assistant-mark">✳</div><div class="typing" aria-label="Preparing an answer"><span></span><span></span><span></span></div>';
   messages.append(row);
   return row;
 }
@@ -98,19 +98,19 @@ function addAnswer(answer, sources = []) {
   const content = document.createElement('div');
   content.className = 'answer';
   const paragraph = document.createElement('p');
-  paragraph.textContent = answer || 'Yanıt oluşturulamadı.';
+  paragraph.textContent = answer || 'Could not generate an answer.';
   content.append(paragraph);
   if (sources.length) {
     const list = document.createElement('div');
     list.className = 'sources';
     const label = document.createElement('span');
     label.className = 'sources-label';
-    label.textContent = 'Kaynaklar';
+    label.textContent = 'Sources';
     list.append(label);
     sources.forEach((source) => {
       const chip = document.createElement(source.url ? 'a' : 'span');
       chip.className = 'source-chip';
-      chip.textContent = source.title || source.url || 'Kaynak';
+      chip.textContent = source.title || source.url || 'Source';
       if (source.url) { chip.href = source.url; chip.target = '_blank'; chip.rel = 'noopener noreferrer'; }
       list.append(chip);
     });
@@ -134,11 +134,11 @@ async function ask(question) {
     const response = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text }) });
     const data = await response.json();
     pending.remove();
-    if (!response.ok) throw new Error(data.error || 'İstek başarısız oldu.');
+    if (!response.ok) throw new Error(data.error || 'The request failed.');
     addAnswer(data.answer, data.sources);
   } catch (error) {
     pending.remove();
-    addAnswer(error.message || 'Bir bağlantı hatası oluştu.');
+    addAnswer(error.message || 'A connection error occurred.');
   } finally {
     send.disabled = false;
     input.focus();

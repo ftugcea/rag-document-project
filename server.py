@@ -54,16 +54,16 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             question = str(payload.get("question", "")).strip()
             if not question:
-                return self._send(400, json.dumps({"error": "Bir soru yazın."}, ensure_ascii=False))
+                return self._send(400, json.dumps({"error": "Enter a question."}))
             if len(question) > 4000:
-                return self._send(400, json.dumps({"error": "Soru 4000 karakterden kısa olmalı."}, ensure_ascii=False))
+                return self._send(400, json.dumps({"error": "Questions must be 4,000 characters or fewer."}))
 
             result = app.invoke({"question": question})
             sources = []
             seen = set()
             for doc in result.get("documents") or []:
                 metadata = getattr(doc, "metadata", {}) or {}
-                source = metadata.get("source") or metadata.get("url") or "Bilgi tabanı / web araması"
+                source = metadata.get("source") or metadata.get("url") or "Knowledge base / web search"
                 if source not in seen:
                     seen.add(source)
                     sources.append({"title": metadata.get("title") or source.rsplit("/", 1)[-1], "url": source if str(source).startswith("http") else None})
@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:
             print(f"Request failed: {exc}")
             traceback.print_exc()
-            return self._send(500, json.dumps({"error": "Yanıt oluşturulamadı. API anahtarlarını ve servis bağlantısını kontrol edip yeniden deneyin."}, ensure_ascii=False))
+            return self._send(500, json.dumps({"error": "Could not generate an answer. Check your API keys and service connection, then try again."}))
 
     def log_message(self, fmt, *args):
         print("%s - %s" % (self.address_string(), fmt % args))
@@ -79,13 +79,13 @@ class Handler(BaseHTTPRequestHandler):
     def _upload_documents(self):
         content_type = self.headers.get("Content-Type", "")
         if not content_type.lower().startswith("multipart/form-data"):
-            return self._send(400, json.dumps({"error": "Dosyalar multipart/form-data olarak gönderilmeli."}, ensure_ascii=False))
+            return self._send(400, json.dumps({"error": "Files must be sent as multipart/form-data."}))
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0:
-                return self._send(400, json.dumps({"error": "Yüklenecek dosya seçin."}, ensure_ascii=False))
+                return self._send(400, json.dumps({"error": "Select at least one file to upload."}))
             if length > 25 * 1024 * 1024:
-                return self._send(413, json.dumps({"error": "Toplam yükleme boyutu 25 MB sınırını aşıyor."}, ensure_ascii=False))
+                return self._send(413, json.dumps({"error": "The total upload size exceeds the 25 MB limit."}))
 
             raw = self.rfile.read(length)
             message = BytesParser(policy=policy.default).parsebytes(
@@ -98,21 +98,21 @@ class Handler(BaseHTTPRequestHandler):
                     continue
                 data = part.get_payload(decode=True) or b""
                 if len(data) > 15 * 1024 * 1024:
-                    raise ValueError(f"{filename}: Dosya 15 MB sınırını aşıyor.")
+                    raise ValueError(f"{filename}: The file exceeds the 15 MB limit.")
                 chunks = add_uploaded_document(Path(filename).name, data)
                 added.append({"name": Path(filename).name, "chunks": chunks})
             if not added:
-                return self._send(400, json.dumps({"error": "Yüklenecek dosya seçin."}, ensure_ascii=False))
+                return self._send(400, json.dumps({"error": "Select at least one file to upload."}))
             return self._send(200, json.dumps({"added": added, "documents": list_uploaded_documents()}, ensure_ascii=False))
         except ValueError as exc:
             return self._send(400, json.dumps({"error": str(exc)}, ensure_ascii=False))
         except Exception as exc:
             print(f"Document upload failed: {exc}")
             traceback.print_exc()
-            return self._send(500, json.dumps({"error": "Belgeler eklenemedi. Dosya biçimini ve API bağlantısını kontrol edin."}, ensure_ascii=False))
+            return self._send(500, json.dumps({"error": "Could not add the documents. Check the file format and API connection."}))
 
 
 if __name__ == "__main__":
     host, port = "127.0.0.1", 8000
-    print(f"RAG arayüzü hazır: http://{host}:{port}")
+    print(f"RAG interface is ready: http://{host}:{port}")
     ThreadingHTTPServer((host, port), Handler).serve_forever()

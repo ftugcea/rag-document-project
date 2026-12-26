@@ -62,7 +62,7 @@ def list_uploaded_documents():
     """Return unique uploaded file names and their chunk counts."""
     counts = {}
     for metadata in _uploaded_docs():
-        name = metadata.get("title") or "Belge"
+        name = metadata.get("title") or "Document"
         counts[name] = counts.get(name, 0) + 1
     return [{"name": name, "chunks": count} for name, count in sorted(counts.items())]
 
@@ -74,20 +74,20 @@ def _extract_text(filename: str, data: bytes) -> str:
             from pypdf import PdfReader
         except ImportError as exc:
             raise ValueError(
-                "PDF desteği için etkin Python ortamında 'python -m pip install pypdf' çalıştırın."
+                "For PDF support, run 'python -m pip install pypdf' in the active Python environment."
             ) from exc
         reader = PdfReader(BytesIO(data))
         return "\n".join(page.extract_text() or "" for page in reader.pages)
     if suffix in {".txt", ".md", ".markdown"}:
         return data.decode("utf-8-sig")
-    raise ValueError("Yalnızca PDF, TXT ve Markdown (.md) dosyaları destekleniyor.")
+    raise ValueError("Only PDF, TXT, and Markdown (.md) files are supported.")
 
 
 def add_uploaded_document(filename: str, data: bytes) -> int:
     """Replace a same-named upload and add its chunks to the shared vector store."""
     text = _extract_text(filename, data).strip()
     if not text:
-        raise ValueError("Bu dosyadan metin okunamadı.")
+        raise ValueError("No readable text was found in this file.")
 
     source = f"upload:{filename}"
     # The installed LangChain Chroma wrapper only forwards `ids` to Chroma's
